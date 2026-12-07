@@ -1,0 +1,12 @@
+# Build artifacts
+*.pdb
+*.log
+bin/
+obj/
+
+# Local settings (stored in %APPDATA%\AntiAFK-Pro, not in the repo)
+settings.ini
+
+# IDE
+.vs/
+.idea/
