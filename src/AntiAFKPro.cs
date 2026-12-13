@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Drawing.Text;
 using System.Globalization;
 using System.IO;
 using System.Runtime.InteropServices;
@@ -14,18 +15,24 @@ namespace AntiAFKPro
 {
     internal static class Theme
     {
-        public static readonly Color Background = Color.FromArgb(0, 0, 0);
-        public static readonly Color Card = Color.FromArgb(12, 12, 12);
-        public static readonly Color CardBorder = Color.FromArgb(34, 34, 34);
-        public static readonly Color Input = Color.FromArgb(20, 20, 20);
-        public static readonly Color InputBorder = Color.FromArgb(42, 42, 42);
-        public static readonly Color Hover = Color.FromArgb(30, 30, 30);
-        public static readonly Color Text = Color.FromArgb(242, 242, 242);
-        public static readonly Color Muted = Color.FromArgb(140, 140, 140);
-        public static readonly Color Dim = Color.FromArgb(92, 92, 92);
-        public static readonly Color White = Color.FromArgb(245, 245, 245);
+        public static readonly Color Background = Color.FromArgb(7, 7, 10);
+        public static readonly Color Background2 = Color.FromArgb(13, 13, 18);
+        public static readonly Color Card = Color.FromArgb(16, 16, 21);
+        public static readonly Color CardBorder = Color.FromArgb(34, 34, 44);
+        public static readonly Color Divider = Color.FromArgb(28, 28, 37);
+        public static readonly Color Input = Color.FromArgb(25, 25, 32);
+        public static readonly Color InputBorder = Color.FromArgb(44, 44, 57);
+        public static readonly Color Hover = Color.FromArgb(33, 33, 43);
+        public static readonly Color Text = Color.FromArgb(238, 238, 245);
+        public static readonly Color Muted = Color.FromArgb(150, 150, 166);
+        public static readonly Color Dim = Color.FromArgb(96, 96, 110);
+        public static readonly Color White = Color.FromArgb(247, 247, 250);
         public static readonly Color WhiteHover = Color.FromArgb(255, 255, 255);
-        public static readonly Color LogBack = Color.FromArgb(8, 8, 8);
+        public static readonly Color Accent = Color.FromArgb(138, 128, 255);
+        public static readonly Color Accent2 = Color.FromArgb(92, 224, 202);
+        public static readonly Color Good = Color.FromArgb(110, 231, 183);
+        public static readonly Color Warn = Color.FromArgb(250, 204, 121);
+        public static readonly Color LogBack = Color.FromArgb(12, 12, 16);
     }
 
     internal static class Draw
@@ -59,6 +66,210 @@ namespace AntiAFKPro
                 (int)(from.G + (to.G - from.G) * t),
                 (int)(from.B + (to.B - from.B) * t));
         }
+
+        public static Color Alpha(Color color, int alpha)
+        {
+            if (alpha < 0) alpha = 0;
+            if (alpha > 255) alpha = 255;
+            return Color.FromArgb(alpha, color.R, color.G, color.B);
+        }
+
+        public static float Diff(Color a, Color b)
+        {
+            return Math.Abs(a.R - b.R) + Math.Abs(a.G - b.G) + Math.Abs(a.B - b.B);
+        }
+
+        public static void Glow(Graphics g, float cx, float cy, float radius, Color color, int alpha)
+        {
+            if (radius <= 1f || alpha <= 0) return;
+            using (GraphicsPath path = new GraphicsPath())
+            {
+                path.AddEllipse(cx - radius, cy - radius, radius * 2f, radius * 2f);
+                using (PathGradientBrush brush = new PathGradientBrush(path))
+                {
+                    brush.CenterColor = Color.FromArgb(alpha, color.R, color.G, color.B);
+                    brush.SurroundColors = new Color[] { Color.FromArgb(0, color.R, color.G, color.B) };
+                    brush.FocusScales = new PointF(0.15f, 0.15f);
+                    g.FillPath(brush, path);
+                }
+            }
+        }
+
+        public static void Chevron(Graphics g, float cx, float cy, float size, Color color, bool up)
+        {
+            using (Pen pen = new Pen(color, 1.7f))
+            {
+                pen.StartCap = LineCap.Round;
+                pen.EndCap = LineCap.Round;
+                pen.LineJoin = LineJoin.Round;
+                PointF[] pts;
+                if (up)
+                {
+                    pts = new PointF[] {
+                        new PointF(cx - size, cy + size * 0.55f),
+                        new PointF(cx, cy - size * 0.55f),
+                        new PointF(cx + size, cy + size * 0.55f)
+                    };
+                }
+                else
+                {
+                    pts = new PointF[] {
+                        new PointF(cx - size, cy - size * 0.55f),
+                        new PointF(cx, cy + size * 0.55f),
+                        new PointF(cx + size, cy - size * 0.55f)
+                    };
+                }
+                g.DrawLines(pen, pts);
+            }
+        }
+    }
+
+    internal static class LogoArt
+    {
+        public static GraphicsPath Build(float ox, float oy, float s)
+        {
+            GraphicsPath p = new GraphicsPath();
+            p.StartFigure();
+            p.AddLine(ox + 0.575f * s, oy + 0.265f * s, ox + 0.468f * s, oy + 0.487f * s);
+            p.StartFigure();
+            p.AddBezier(
+                ox + 0.575f * s, oy + 0.265f * s,
+                ox + 0.632f * s, oy + 0.397f * s,
+                ox + 0.724f * s, oy + 0.642f * s,
+                ox + 0.800f * s, oy + 0.775f * s);
+            p.StartFigure();
+            p.AddBezier(
+                ox + 0.365f * s, oy + 0.500f * s,
+                ox + 0.245f * s, oy + 0.470f * s,
+                ox + 0.178f * s, oy + 0.565f * s,
+                ox + 0.225f * s, oy + 0.645f * s);
+            p.AddBezier(
+                ox + 0.225f * s, oy + 0.645f * s,
+                ox + 0.258f * s, oy + 0.717f * s,
+                ox + 0.352f * s, oy + 0.700f * s,
+                ox + 0.432f * s, oy + 0.655f * s);
+            p.AddBezier(
+                ox + 0.432f * s, oy + 0.655f * s,
+                ox + 0.545f * s, oy + 0.598f * s,
+                ox + 0.665f * s, oy + 0.668f * s,
+                ox + 0.800f * s, oy + 0.775f * s);
+            return p;
+        }
+
+        public static void Draw(Graphics g, RectangleF box, Color color, bool glow)
+        {
+            float s = Math.Min(box.Width, box.Height);
+            float ox = box.X + (box.Width - s) / 2f;
+            float oy = box.Y + (box.Height - s) / 2f;
+
+            if (glow)
+            {
+                using (GraphicsPath halo = Build(ox, oy, s))
+                using (Pen pen = new Pen(Color.FromArgb(38, color.R, color.G, color.B), Math.Max(4f, s * 0.20f)))
+                {
+                    pen.StartCap = LineCap.Round;
+                    pen.EndCap = LineCap.Round;
+                    pen.LineJoin = LineJoin.Round;
+                    g.DrawPath(pen, halo);
+                }
+            }
+
+            using (GraphicsPath path = Build(ox, oy, s))
+            using (Pen pen = new Pen(color, Math.Max(1.5f, s * 0.092f)))
+            {
+                pen.StartCap = LineCap.Round;
+                pen.EndCap = LineCap.Round;
+                pen.LineJoin = LineJoin.Round;
+                g.DrawPath(pen, path);
+            }
+        }
+    }
+    internal sealed class AuroraPanel : Control
+    {
+        private readonly System.Windows.Forms.Timer _timer;
+        private float _phase;
+        private bool _live = true;
+
+        public AuroraPanel()
+        {
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint
+                | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw
+                | ControlStyles.SupportsTransparentBackColor, true);
+            BackColor = Theme.Background;
+            _timer = new System.Windows.Forms.Timer();
+            _timer.Interval = 110;
+            _timer.Tick += delegate
+            {
+                if (_live && Visible)
+                {
+                    _phase += 0.055f;
+                    Invalidate();
+                }
+            };
+            _timer.Start();
+        }
+
+        public void SetLive(bool live)
+        {
+            _live = live;
+        }
+
+        protected override void OnPaintBackground(PaintEventArgs e)
+        {
+            Graphics g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            Rectangle rect = ClientRectangle;
+            if (rect.Width <= 0 || rect.Height <= 0) return;
+
+            using (LinearGradientBrush brush = new LinearGradientBrush(rect, Theme.Background, Theme.Background2, 90f))
+            {
+                g.FillRectangle(brush, rect);
+            }
+
+            float sx = (float)Math.Sin(_phase);
+            float cx = (float)Math.Cos(_phase * 0.9f);
+            Draw.Glow(g, Width * 0.16f + sx * 26f, -30f + cx * 22f, Width * 0.74f, Theme.Accent, 42);
+            Draw.Glow(g, Width * 1.02f - sx * 22f, Height * 0.88f, Width * 0.66f, Theme.Accent2, 24);
+            Draw.Glow(g, Width * 0.52f, Height * 0.44f, Width * 0.95f, Color.FromArgb(92, 88, 150), 12);
+        }
+    }
+
+    internal sealed class LogoMark : Control
+    {
+        public LogoMark()
+        {
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint
+                | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw
+                | ControlStyles.SupportsTransparentBackColor, true);
+            BackColor = Color.Transparent;
+            Size = new Size(44, 44);
+            TabStop = false;
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            base.OnPaintBackground(e);
+            Graphics g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+
+            Rectangle rect = new Rectangle(0, 0, Width - 1, Height - 1);
+            using (GraphicsPath path = Draw.Rounded(rect, 13))
+            {
+                using (LinearGradientBrush brush = new LinearGradientBrush(
+                    new Rectangle(0, 0, Math.Max(1, Width), Math.Max(1, Height)),
+                    Color.FromArgb(20, 20, 26), Color.FromArgb(8, 8, 11), 90f))
+                {
+                    g.FillPath(brush, path);
+                }
+                using (Pen pen = new Pen(Color.FromArgb(45, 45, 58), 1f))
+                {
+                    g.DrawPath(pen, path);
+                }
+            }
+
+            RectangleF box = new RectangleF(7f, 7f, Width - 14f, Height - 14f);
+            LogoArt.Draw(g, box, Color.FromArgb(245, 245, 250), true);
+        }
     }
 
     internal sealed class ModernButton : Control
@@ -69,22 +280,33 @@ namespace AntiAFKPro
             Secondary
         }
 
+        public enum ButtonGlyph
+        {
+            None,
+            Play,
+            Stop
+        }
+
         private ButtonStyle _style;
+        private ButtonGlyph _glyph;
         private bool _hover;
         private bool _pressed;
         private float _anim;
+        private float _press;
         private readonly System.Windows.Forms.Timer _timer;
 
         public ModernButton()
         {
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint
-                | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
-            BackColor = Theme.Background;
+                | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw
+                | ControlStyles.SupportsTransparentBackColor, true);
+            BackColor = Color.Transparent;
             ForeColor = Theme.Text;
             Font = new Font("Segoe UI Semibold", 10f);
             Cursor = Cursors.Hand;
+            TabStop = false;
             _timer = new System.Windows.Forms.Timer();
-            _timer.Interval = 20;
+            _timer.Interval = 15;
             _timer.Tick += delegate { Animate(); };
         }
 
@@ -94,13 +316,23 @@ namespace AntiAFKPro
             set { _style = value; Invalidate(); }
         }
 
+        public ButtonGlyph Glyph
+        {
+            get { return _glyph; }
+            set { _glyph = value; Invalidate(); }
+        }
+
         private void Animate()
         {
-            float target = _hover ? 1f : 0f;
-            _anim += (target - _anim) * 0.3f;
-            if (Math.Abs(target - _anim) < 0.02f)
+            float hoverTarget = _hover ? 1f : 0f;
+            float pressTarget = _pressed ? 1f : 0f;
+            _anim += (hoverTarget - _anim) * 0.25f;
+            _press += (pressTarget - _press) * 0.35f;
+            bool settled = Math.Abs(hoverTarget - _anim) < 0.015f && Math.Abs(pressTarget - _press) < 0.015f;
+            if (settled)
             {
-                _anim = target;
+                _anim = hoverTarget;
+                _press = pressTarget;
                 _timer.Stop();
             }
             Invalidate();
@@ -124,14 +356,14 @@ namespace AntiAFKPro
         protected override void OnMouseDown(MouseEventArgs e)
         {
             base.OnMouseDown(e);
-            if (e.Button == MouseButtons.Left) { _pressed = true; Invalidate(); }
+            if (e.Button == MouseButtons.Left) { _pressed = true; _timer.Start(); }
         }
 
         protected override void OnMouseUp(MouseEventArgs e)
         {
             base.OnMouseUp(e);
             _pressed = false;
-            Invalidate();
+            _timer.Start();
         }
 
         protected override void OnEnabledChanged(EventArgs e)
@@ -139,62 +371,104 @@ namespace AntiAFKPro
             base.OnEnabledChanged(e);
             _hover = false;
             _anim = 0f;
+            _press = 0f;
             Invalidate();
         }
 
         protected override void OnPaint(PaintEventArgs e)
         {
+            base.OnPaintBackground(e);
             Graphics g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
-            g.Clear(BackColor);
 
-            Color baseColor;
-            Color hoverColor;
+            int inset = (int)Math.Round(_press * 1.5);
+            Rectangle rect = new Rectangle(1 + inset, 1 + inset, Width - 3 - inset * 2, Height - 3 - inset * 2);
+            if (rect.Width < 4 || rect.Height < 4) return;
+            int radius = Math.Min(18, rect.Height / 2);
+
+            Color fillTop;
+            Color fillBottom;
             Color textColor;
+            Color borderColor;
 
             if (_style == ButtonStyle.Primary)
             {
-                baseColor = Theme.White;
-                hoverColor = Theme.WhiteHover;
-                textColor = Color.FromArgb(10, 10, 10);
+                fillTop = Draw.Lerp(Color.FromArgb(248, 248, 252), Color.FromArgb(255, 255, 255), _anim);
+                fillBottom = Draw.Lerp(Color.FromArgb(222, 222, 234), Color.FromArgb(236, 236, 246), _anim);
+                textColor = Color.FromArgb(10, 10, 14);
+                borderColor = Color.FromArgb(255, 255, 255);
             }
             else
             {
-                baseColor = Theme.Card;
-                hoverColor = Theme.Hover;
+                fillTop = Draw.Lerp(Color.FromArgb(24, 24, 31), Color.FromArgb(36, 36, 47), _anim);
+                fillBottom = Draw.Lerp(Color.FromArgb(17, 17, 23), Color.FromArgb(26, 26, 35), _anim);
                 textColor = Theme.Text;
+                borderColor = Draw.Lerp(Color.FromArgb(48, 48, 62), Color.FromArgb(78, 78, 98), _anim);
             }
 
-            Color fill = Draw.Lerp(baseColor, hoverColor, _anim);
-            if (_pressed) fill = Draw.Lerp(fill, Color.Black, 0.12f);
             if (!Enabled)
             {
-                fill = Color.FromArgb(18, 18, 18);
+                fillTop = Color.FromArgb(22, 22, 28);
+                fillBottom = Color.FromArgb(18, 18, 24);
                 textColor = Theme.Dim;
+                borderColor = Color.FromArgb(34, 34, 44);
             }
 
-            Rectangle rect = new Rectangle(0, 0, Width - 1, Height - 1);
-            int radius = Math.Min(rect.Height / 2, 26);
-            using (GraphicsPath path = Draw.Rounded(rect, radius))
+            if (_style == ButtonStyle.Primary && Enabled)
             {
-                using (SolidBrush brush = new SolidBrush(fill))
+                for (int i = 3; i >= 1; i--)
                 {
-                    g.FillPath(brush, path);
-                }
-                if (_style == ButtonStyle.Secondary || !Enabled)
-                {
-                    using (Pen pen = new Pen(Enabled ? Theme.InputBorder : Theme.CardBorder, 1f))
+                    Rectangle halo = new Rectangle(rect.X - i * 2, rect.Y - i * 2, rect.Width + i * 4, rect.Height + i * 4);
+                    using (GraphicsPath hp = Draw.Rounded(halo, radius + i * 2))
+                    using (SolidBrush hb = new SolidBrush(Draw.Alpha(Theme.Accent, (int)(5 * _anim))))
                     {
-                        g.DrawPath(pen, path);
+                        g.FillPath(hb, hp);
                     }
                 }
             }
 
-            TextRenderer.DrawText(g, Text, Font, ClientRectangle, textColor,
-                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+            using (GraphicsPath path = Draw.Rounded(rect, radius))
+            {
+                using (LinearGradientBrush brush = new LinearGradientBrush(rect, fillTop, fillBottom, 90f))
+                {
+                    g.FillPath(brush, path);
+                }
+                using (Pen pen = new Pen(borderColor, 1f))
+                {
+                    g.DrawPath(pen, path);
+                }
+            }
+
+            Size textSize = TextRenderer.MeasureText(Text, Font);
+            int glyphWidth = _glyph == ButtonGlyph.None ? 0 : 22;
+            int totalWidth = textSize.Width + glyphWidth;
+            int tx = (Width - totalWidth) / 2;
+            int cy = Height / 2;
+
+            if (_glyph == ButtonGlyph.Play)
+            {
+                Point[] tri = new Point[] {
+                    new Point(tx + 1, cy - 6),
+                    new Point(tx + 1, cy + 6),
+                    new Point(tx + 11, cy)
+                };
+                using (SolidBrush brush = new SolidBrush(textColor))
+                {
+                    g.FillPolygon(brush, tri);
+                }
+            }
+            else if (_glyph == ButtonGlyph.Stop)
+            {
+                using (SolidBrush brush = new SolidBrush(textColor))
+                {
+                    g.FillRectangle(brush, tx + 1, cy - 5, 10, 10);
+                }
+            }
+
+            TextRenderer.DrawText(g, Text, Font, new Rectangle(tx + glyphWidth, 0, textSize.Width + 4, Height),
+                textColor, TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
         }
     }
-
     internal sealed class ToggleSwitch : Control
     {
         private bool _checked;
@@ -207,11 +481,12 @@ namespace AntiAFKPro
         {
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint
                 | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
-            Size = new Size(44, 24);
+            Size = new Size(46, 26);
             BackColor = Theme.Card;
             Cursor = Cursors.Hand;
+            TabStop = false;
             _timer = new System.Windows.Forms.Timer();
-            _timer.Interval = 20;
+            _timer.Interval = 18;
             _timer.Tick += delegate { Tick(); };
         }
 
@@ -232,8 +507,8 @@ namespace AntiAFKPro
         private void Tick()
         {
             float target = _checked ? 1f : 0f;
-            _pos += (target - _pos) * 0.35f;
-            if (Math.Abs(target - _pos) < 0.02f)
+            _pos += (target - _pos) * 0.30f;
+            if (Math.Abs(target - _pos) < 0.015f)
             {
                 _pos = target;
                 _timer.Stop();
@@ -253,201 +528,298 @@ namespace AntiAFKPro
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.Clear(BackColor);
 
-            int height = Height;
-            int width = Width;
-            int knob = height - 10;
-            Rectangle track = new Rectangle(0, 5, width - 1, height - 11);
+            float w = Width;
+            float h = Height;
+            Rectangle track = new Rectangle(0, 4, Width - 1, Height - 9);
+            int radius = track.Height / 2;
 
-            Color off = Enabled ? Color.FromArgb(26, 26, 26) : Color.FromArgb(18, 18, 18);
-            Color on = Enabled ? Theme.White : Theme.Dim;
-            Color trackColor = Draw.Lerp(off, on, _pos);
+            Color offTop = Enabled ? Color.FromArgb(38, 38, 49) : Color.FromArgb(27, 27, 35);
+            Color offBottom = Enabled ? Color.FromArgb(27, 27, 35) : Color.FromArgb(22, 22, 28);
+            Color onTop = Enabled ? Theme.Accent : Theme.Dim;
+            Color onBottom = Enabled ? Theme.Accent2 : Theme.Dim;
 
-            using (GraphicsPath path = Draw.Rounded(track, track.Height / 2))
+            if (_pos > 0.01f && Enabled)
             {
-                using (SolidBrush brush = new SolidBrush(trackColor))
+                for (int i = 2; i >= 1; i--)
+                {
+                    Rectangle halo = new Rectangle(-i, 4 - i, Width - 1 + i * 2, Height - 9 + i * 2);
+                    using (GraphicsPath hp = Draw.Rounded(halo, radius + i))
+                    using (SolidBrush hb = new SolidBrush(Draw.Alpha(Theme.Accent, (int)(14 * _pos))))
+                    {
+                        g.FillPath(hb, hp);
+                    }
+                }
+            }
+
+            using (GraphicsPath path = Draw.Rounded(track, radius))
+            {
+                using (LinearGradientBrush brush = new LinearGradientBrush(
+                    new Rectangle(0, 0, Math.Max(1, Width), Math.Max(1, Height)),
+                    Draw.Lerp(offTop, onTop, _pos), Draw.Lerp(offBottom, onBottom, _pos), 90f))
                 {
                     g.FillPath(brush, path);
                 }
-                using (Pen pen = new Pen(_checked ? trackColor : Theme.InputBorder, 1f))
+                using (Pen pen = new Pen(Draw.Lerp(Color.FromArgb(52, 52, 66), Draw.Alpha(Theme.Accent, 190), _pos), 1f))
                 {
                     g.DrawPath(pen, path);
                 }
             }
 
-            float x = 3f + _pos * (width - knob - 6);
-            Color knobColor = _checked ? Color.FromArgb(8, 8, 8) : Color.FromArgb(120, 120, 120);
-            if (!Enabled) knobColor = Theme.Dim;
+            float knobSize = h - 12f;
+            float x = 3f + _pos * (w - knobSize - 6f);
+            float y = (h - knobSize) / 2f;
+
+            using (SolidBrush shadow = new SolidBrush(Color.FromArgb(60, 0, 0, 0)))
+            {
+                g.FillEllipse(shadow, x, y + 1f, knobSize, knobSize);
+            }
+            Color knobColor = Enabled ? Color.FromArgb(250, 250, 255) : Color.FromArgb(120, 120, 132);
             using (SolidBrush brush = new SolidBrush(knobColor))
             {
-                g.FillEllipse(brush, x, 5, knob, knob);
+                g.FillEllipse(brush, x, y, knobSize, knobSize);
             }
         }
     }
 
-    internal sealed class PulseDot : Control
+    internal sealed class StatusPill : Control
     {
-        private bool _active;
-        private Color _color = Theme.Dim;
+        private string _text = "";
+        private Color _dotTarget = Theme.Dim;
+        private Color _dotCurrent = Theme.Dim;
+        private Color _textTarget = Theme.Muted;
+        private Color _textCurrent = Theme.Muted;
+        private bool _pulse;
         private float _phase;
+        private float _textAlpha = 1f;
         private readonly System.Windows.Forms.Timer _timer;
 
-        public PulseDot()
+        public StatusPill()
         {
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint
-                | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
-            Size = new Size(12, 12);
-            BackColor = Theme.Card;
+                | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw
+                | ControlStyles.SupportsTransparentBackColor, true);
+            BackColor = Color.Transparent;
+            Size = new Size(212, 32);
+            TabStop = false;
             _timer = new System.Windows.Forms.Timer();
-            _timer.Interval = 50;
-            _timer.Tick += delegate
-            {
-                _phase += 0.2f;
-                if (_phase > 628f) _phase = 0f;
-                Invalidate();
-            };
+            _timer.Interval = 33;
+            _timer.Tick += delegate { Tick(); };
         }
 
-        public bool Active
+        public void SetStatus(string text, Color dot, bool pulse, Color textColor)
         {
-            get { return _active; }
-            set
+            if (_text != text)
             {
-                if (_active == value) return;
-                _active = value;
-                if (value) _timer.Start(); else _timer.Stop();
-                Invalidate();
+                _text = text;
+                _textAlpha = 0f;
             }
+            _dotTarget = dot;
+            _textTarget = textColor;
+            _pulse = pulse;
+            _timer.Start();
+            Invalidate();
         }
 
-        public Color DotColor
+        private void Tick()
         {
-            get { return _color; }
-            set { _color = value; Invalidate(); }
+            _phase += 0.2f;
+            if (_phase > 1000f) _phase = 0f;
+            _dotCurrent = Draw.Lerp(_dotCurrent, _dotTarget, 0.20f);
+            _textCurrent = Draw.Lerp(_textCurrent, _textTarget, 0.20f);
+            if (_textAlpha < 1f) _textAlpha = Math.Min(1f, _textAlpha + 0.14f);
+
+            bool settled = !_pulse
+                && _textAlpha >= 1f
+                && Draw.Diff(_dotCurrent, _dotTarget) < 3f
+                && Draw.Diff(_textCurrent, _textTarget) < 3f;
+            if (settled) _timer.Stop();
+            Invalidate();
         }
 
         protected override void OnPaint(PaintEventArgs e)
         {
+            base.OnPaintBackground(e);
             Graphics g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
-            g.Clear(BackColor);
 
-            float pulse = _active ? (float)(0.5 + 0.5 * Math.Sin(_phase)) : 0f;
-            if (_active)
-            {
-                int ring = (int)(4 + pulse * 2);
-                using (SolidBrush halo = new SolidBrush(Color.FromArgb(50, _color)))
-                {
-                    g.FillEllipse(halo, 6 - ring, 6 - ring, ring * 2, ring * 2);
-                }
-            }
-            using (SolidBrush brush = new SolidBrush(_color))
-            {
-                g.FillEllipse(brush, 3, 3, 6, 6);
-            }
-        }
-    }
-
-    internal sealed class CardPanel : Panel
-    {
-        public int Radius = 16;
-        public Color FillColor = Theme.Card;
-        public Color BorderColor = Theme.CardBorder;
-
-        public CardPanel()
-        {
-            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint
-                | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
-            BackColor = Theme.Background;
-        }
-
-        protected override void OnPaint(PaintEventArgs e)
-        {
-            Graphics g = e.Graphics;
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-            g.Clear(BackColor);
             Rectangle rect = new Rectangle(0, 0, Width - 1, Height - 1);
-            using (GraphicsPath path = Draw.Rounded(rect, Radius))
+            using (GraphicsPath path = Draw.Rounded(rect, Height / 2))
             {
-                using (SolidBrush brush = new SolidBrush(FillColor))
+                using (LinearGradientBrush brush = new LinearGradientBrush(
+                    new Rectangle(0, 0, Math.Max(1, Width), Math.Max(1, Height)),
+                    Color.FromArgb(23, 23, 30), Color.FromArgb(15, 15, 21), 90f))
                 {
                     g.FillPath(brush, path);
                 }
-                using (Pen pen = new Pen(BorderColor, 1f))
+                using (Pen pen = new Pen(Color.FromArgb(42, 42, 54), 1f))
                 {
                     g.DrawPath(pen, path);
                 }
             }
+
+            float cy = Height / 2f;
+            float pulse = _pulse ? (float)(0.5 + 0.5 * Math.Sin(_phase)) : 0f;
+            if (_pulse)
+            {
+                float halo = 5.5f + pulse * 4f;
+                using (SolidBrush brush = new SolidBrush(Draw.Alpha(_dotCurrent, (int)(60 - pulse * 30))))
+                {
+                    g.FillEllipse(brush, 17f - halo, cy - halo, halo * 2f, halo * 2f);
+                }
+            }
+            using (SolidBrush brush = new SolidBrush(_dotCurrent))
+            {
+                g.FillEllipse(brush, 13f, cy - 3.5f, 7f, 7f);
+            }
+
+            using (Font font = new Font("Segoe UI", 8.5f))
+            using (SolidBrush brush = new SolidBrush(Draw.Alpha(_textCurrent, (int)(255f * _textAlpha))))
+            using (StringFormat format = new StringFormat())
+            {
+                format.LineAlignment = StringAlignment.Center;
+                format.Trimming = StringTrimming.EllipsisCharacter;
+                format.FormatFlags = StringFormatFlags.NoWrap;
+                g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
+                g.DrawString(_text, font, brush, new RectangleF(28f, 0f, Width - 38f, Height), format);
+            }
         }
     }
 
-    internal sealed class SpinArrow : Control
+    internal sealed class WindowGlyph : Control
     {
-        private readonly bool _up;
-
-        public SpinArrow(bool up)
+        public enum GlyphKind
         {
-            _up = up;
-            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint
-                | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
-            BackColor = Theme.Input;
-            Cursor = Cursors.Hand;
-            TabStop = false;
+            Minimize,
+            Close
         }
 
-        protected override void OnPaint(PaintEventArgs e)
+        private readonly GlyphKind _kind;
+        private bool _hover;
+
+        public WindowGlyph(GlyphKind kind)
         {
-            Graphics g = e.Graphics;
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-            g.Clear(BackColor);
-            Color color = Enabled ? Color.FromArgb(170, 170, 170) : Theme.Dim;
-            int cx = Width / 2;
-            int cy = Height / 2;
-            Point[] points;
-            if (_up)
-            {
-                points = new Point[] { new Point(cx - 3, cy + 2), new Point(cx + 3, cy + 2), new Point(cx, cy - 3) };
-            }
-            else
-            {
-                points = new Point[] { new Point(cx - 3, cy - 2), new Point(cx + 3, cy - 2), new Point(cx, cy + 3) };
-            }
-            using (SolidBrush brush = new SolidBrush(color))
-            {
-                g.FillPolygon(brush, points);
-            }
+            _kind = kind;
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint
+                | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw
+                | ControlStyles.SupportsTransparentBackColor, true);
+            BackColor = Color.Transparent;
+            Size = new Size(26, 26);
+            Cursor = Cursors.Hand;
+            TabStop = false;
         }
 
         protected override void OnMouseEnter(EventArgs e)
         {
             base.OnMouseEnter(e);
-            BackColor = Theme.Hover;
+            _hover = true;
             Invalidate();
         }
 
         protected override void OnMouseLeave(EventArgs e)
         {
             base.OnMouseLeave(e);
-            BackColor = Theme.Input;
+            _hover = false;
             Invalidate();
         }
 
-        protected override void OnEnabledChanged(EventArgs e)
+        protected override void OnPaint(PaintEventArgs e)
         {
-            base.OnEnabledChanged(e);
-            Invalidate();
+            base.OnPaintBackground(e);
+            Graphics g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+
+            if (_hover)
+            {
+                Color fill = _kind == GlyphKind.Close
+                    ? Color.FromArgb(52, 226, 80, 96)
+                    : Color.FromArgb(34, 255, 255, 255);
+                using (GraphicsPath path = Draw.Rounded(new Rectangle(1, 1, Width - 3, Height - 3), 9))
+                using (SolidBrush brush = new SolidBrush(fill))
+                {
+                    g.FillPath(brush, path);
+                }
+            }
+
+            Color color = _hover && _kind == GlyphKind.Close
+                ? Color.FromArgb(255, 170, 180)
+                : (_hover ? Theme.White : Theme.Muted);
+            float cx = Width / 2f;
+            float cy = Height / 2f;
+
+            using (Pen pen = new Pen(color, 1.5f))
+            {
+                pen.StartCap = LineCap.Round;
+                pen.EndCap = LineCap.Round;
+                if (_kind == GlyphKind.Minimize)
+                {
+                    g.DrawLine(pen, cx - 5f, cy, cx + 5f, cy);
+                }
+                else
+                {
+                    g.DrawLine(pen, cx - 4.5f, cy - 4.5f, cx + 4.5f, cy + 4.5f);
+                    g.DrawLine(pen, cx + 4.5f, cy - 4.5f, cx - 4.5f, cy + 4.5f);
+                }
+            }
+        }
+    }
+    internal sealed class CardPanel : Panel
+    {
+        public int Radius = 18;
+        public Color FillColor = Theme.Card;
+        public Color BorderColor = Theme.CardBorder;
+
+        public CardPanel()
+        {
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint
+                | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw
+                | ControlStyles.SupportsTransparentBackColor, true);
+            BackColor = Color.Transparent;
+        }
+
+        protected override void OnPaintBackground(PaintEventArgs e)
+        {
+            base.OnPaintBackground(e);
+            Graphics g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+
+            Rectangle rect = new Rectangle(0, 0, Width - 1, Height - 1);
+            using (GraphicsPath path = Draw.Rounded(rect, Radius))
+            using (SolidBrush brush = new SolidBrush(FillColor))
+            {
+                g.FillPath(brush, path);
+            }
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            Graphics g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+
+            Rectangle rect = new Rectangle(0, 0, Width - 1, Height - 1);
+            using (GraphicsPath path = Draw.Rounded(rect, Radius))
+            using (Pen pen = new Pen(BorderColor, 1f))
+            {
+                g.DrawPath(pen, path);
+            }
+
+            using (Pen pen = new Pen(Color.FromArgb(16, 255, 255, 255), 1f))
+            {
+                g.DrawLine(pen, Radius, 1, Width - Radius - 1, 1);
+            }
         }
     }
 
     internal sealed class DarkNumeric : Control
     {
         private readonly TextBox _box;
-        private readonly SpinArrow _up;
-        private readonly SpinArrow _down;
         private decimal _min;
         private decimal _max = 100;
         private decimal _value;
         private decimal _increment = 1;
         private bool _suppress;
+        private bool _focused;
+        private int _hoverArrow;
+        private int _pressArrow = -1;
 
         public event EventHandler ValueChanged;
 
@@ -455,7 +827,7 @@ namespace AntiAFKPro
         {
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint
                 | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
-            BackColor = Theme.Input;
+            BackColor = Theme.Card;
             Height = 26;
 
             _box = new TextBox();
@@ -465,25 +837,12 @@ namespace AntiAFKPro
             _box.Font = new Font("Segoe UI", 9f);
             _box.TextAlign = HorizontalAlignment.Left;
             _box.KeyDown += OnBoxKeyDown;
-            _box.Leave += delegate { Commit(true); };
+            _box.Leave += delegate { Commit(true); _focused = false; Invalidate(); };
             _box.TextChanged += delegate { if (!_suppress) Commit(false); };
-            _box.GotFocus += delegate { Invalidate(); };
-            _box.LostFocus += delegate { Invalidate(); };
+            _box.GotFocus += delegate { _focused = true; Invalidate(); };
+            _box.LostFocus += delegate { _focused = false; Invalidate(); };
             Controls.Add(_box);
-
-            _up = CreateSpin(true);
-            _down = CreateSpin(false);
-            Controls.Add(_up);
-            Controls.Add(_down);
-            _up.Click += delegate { Value = Value + Increment; };
-            _down.Click += delegate { Value = Value - Increment; };
             UpdateText();
-        }
-
-        private static SpinArrow CreateSpin(bool up)
-        {
-            SpinArrow b = new SpinArrow(up);
-            return b;
         }
 
         public decimal Minimum
@@ -568,31 +927,113 @@ namespace AntiAFKPro
         {
             base.OnResize(e);
             if (_box == null) return;
-            int spinWidth = 20;
-            int inner = Height - 2;
-            _box.Bounds = new Rectangle(8, (Height - _box.PreferredHeight) / 2,
-                Math.Max(10, Width - spinWidth - 12), _box.PreferredHeight);
-            _up.Bounds = new Rectangle(Width - spinWidth - 1, 1, spinWidth, inner / 2);
-            _down.Bounds = new Rectangle(Width - spinWidth - 1, 1 + inner / 2, spinWidth, inner - inner / 2);
+            int spinWidth = 24;
+            int boxWidth = Math.Max(10, Width - spinWidth - 20);
+            _box.Bounds = new Rectangle(12, (Height - _box.PreferredHeight) / 2,
+                boxWidth, _box.PreferredHeight);
         }
 
         protected override void OnPaint(PaintEventArgs e)
         {
-            base.OnPaint(e);
-            Color border = _box.Focused ? Color.FromArgb(200, 200, 200) : Theme.InputBorder;
-            using (Pen pen = new Pen(border, 1f))
+            Graphics g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.Clear(BackColor);
+
+            Rectangle rect = new Rectangle(0, 0, Width - 1, Height - 1);
+            Color border = !Enabled ? Theme.InputBorder
+                : (_focused ? Draw.Alpha(Theme.Accent, 200) : Theme.InputBorder);
+            using (GraphicsPath path = Draw.Rounded(rect, 9))
             {
-                e.Graphics.DrawRectangle(pen, 0, 0, Width - 1, Height - 1);
+                using (SolidBrush brush = new SolidBrush(Enabled ? Theme.Input : Color.FromArgb(21, 21, 27)))
+                {
+                    g.FillPath(brush, path);
+                }
+                using (Pen pen = new Pen(border, 1f))
+                {
+                    g.DrawPath(pen, path);
+                }
             }
+
+            int spinLeft = Width - 25;
+            for (int i = 0; i < 2; i++)
+            {
+                Rectangle zone = new Rectangle(spinLeft, 1 + i * ((Height - 2) / 2), 24, (Height - 2) / 2);
+                bool hover = Enabled && _hoverArrow == i + 1;
+                if (hover)
+                {
+                    using (GraphicsPath hp = Draw.Rounded(new Rectangle(zone.X + 1, zone.Y + 1, zone.Width - 2, zone.Height - 2), 7))
+                    using (SolidBrush hb = new SolidBrush(Color.FromArgb(38, 38, 50)))
+                    {
+                        g.FillPath(hb, hp);
+                    }
+                }
+                Color arrow = !Enabled ? Theme.Dim : (hover ? Theme.White : Theme.Muted);
+                Draw.Chevron(g, spinLeft + 12f, zone.Y + zone.Height / 2f, 3.2f, arrow, i == 0);
+            }
+
+            if (Enabled)
+            {
+                using (Pen pen = new Pen(Theme.InputBorder, 1f))
+                {
+                    g.DrawLine(pen, spinLeft + 4, Height / 2, Width - 5, Height / 2);
+                }
+            }
+        }
+
+        protected override void OnMouseMove(MouseEventArgs e)
+        {
+            base.OnMouseMove(e);
+            int hit = 0;
+            if (Enabled && e.X >= Width - 26)
+            {
+                hit = e.Y < Height / 2 ? 1 : 2;
+            }
+            if (hit != _hoverArrow)
+            {
+                _hoverArrow = hit;
+                Cursor = hit > 0 ? Cursors.Hand : Cursors.Default;
+                Invalidate();
+            }
+        }
+
+        protected override void OnMouseLeave(EventArgs e)
+        {
+            base.OnMouseLeave(e);
+            if (_hoverArrow != 0)
+            {
+                _hoverArrow = 0;
+                Cursor = Cursors.Default;
+                Invalidate();
+            }
+            _pressArrow = -1;
+        }
+
+        protected override void OnMouseDown(MouseEventArgs e)
+        {
+            base.OnMouseDown(e);
+            if (!Enabled) return;
+            if (e.X >= Width - 26 && e.Button == MouseButtons.Left)
+            {
+                _pressArrow = e.Y < Height / 2 ? 1 : 2;
+                if (_pressArrow == 1) Value += Increment; else Value -= Increment;
+                _box.Focus();
+                Invalidate();
+            }
+        }
+
+        protected override void OnMouseUp(MouseEventArgs e)
+        {
+            base.OnMouseUp(e);
+            _pressArrow = -1;
+            Invalidate();
         }
 
         protected override void OnEnabledChanged(EventArgs e)
         {
             base.OnEnabledChanged(e);
             _box.Enabled = Enabled;
-            _up.Enabled = Enabled;
-            _down.Enabled = Enabled;
             _box.ForeColor = Enabled ? Theme.Text : Theme.Dim;
+            Invalidate();
         }
 
         protected override void OnGotFocus(EventArgs e)
@@ -601,12 +1042,12 @@ namespace AntiAFKPro
             _box.Focus();
         }
     }
-
     internal sealed class DarkSelect : Control
     {
         private readonly List<string> _items = new List<string>();
         private int _selectedIndex = -1;
         private bool _open;
+        private bool _hover;
 
         public event EventHandler SelectedIndexChanged;
 
@@ -614,10 +1055,11 @@ namespace AntiAFKPro
         {
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint
                 | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
-            BackColor = Theme.Input;
+            BackColor = Theme.Card;
             ForeColor = Theme.Text;
             Height = 26;
             Cursor = Cursors.Hand;
+            TabStop = false;
         }
 
         public List<string> Items { get { return _items; } }
@@ -646,38 +1088,95 @@ namespace AntiAFKPro
         protected override void OnPaint(PaintEventArgs e)
         {
             Graphics g = e.Graphics;
-            using (SolidBrush brush = new SolidBrush(Theme.Input)) g.FillRectangle(brush, ClientRectangle);
-            Color border = _open ? Color.FromArgb(200, 200, 200) : Theme.InputBorder;
-            using (Pen pen = new Pen(border, 1f)) g.DrawRectangle(pen, 0, 0, Width - 1, Height - 1);
-            TextRenderer.DrawText(g, SelectedItem ?? "", Font, new Rectangle(10, 0, Width - 36, Height),
-                Enabled ? Theme.Text : Theme.Dim,
-                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
-            TextRenderer.DrawText(g, "▾", Font, new Rectangle(Width - 26, 0, 18, Height),
-                Enabled ? Theme.Muted : Theme.Dim,
-                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.Clear(BackColor);
+
+            Rectangle rect = new Rectangle(0, 0, Width - 1, Height - 1);
+            Color border = !Enabled ? Theme.InputBorder
+                : (_open || _hover ? Draw.Alpha(Theme.Accent, 190) : Theme.InputBorder);
+            using (GraphicsPath path = Draw.Rounded(rect, 9))
+            {
+                using (SolidBrush brush = new SolidBrush(Enabled ? Theme.Input : Color.FromArgb(21, 21, 27)))
+                {
+                    g.FillPath(brush, path);
+                }
+                using (Pen pen = new Pen(border, 1f))
+                {
+                    g.DrawPath(pen, path);
+                }
+            }
+
+            using (SolidBrush brush = new SolidBrush(Enabled ? Theme.Text : Theme.Dim))
+            using (StringFormat format = new StringFormat())
+            {
+                format.LineAlignment = StringAlignment.Center;
+                format.Trimming = StringTrimming.EllipsisCharacter;
+                format.FormatFlags = StringFormatFlags.NoWrap;
+                g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
+                using (Font font = new Font("Segoe UI", 9f))
+                {
+                    g.DrawString(SelectedItem ?? "", font, brush,
+                        new RectangleF(12f, 0f, Width - 42f, Height), format);
+                }
+            }
+
+            Draw.Chevron(g, Width - 16f, Height / 2f, 3.3f,
+                Enabled ? (_open ? Theme.White : Theme.Muted) : Theme.Dim, _open);
+        }
+
+        protected override void OnMouseEnter(EventArgs e)
+        {
+            base.OnMouseEnter(e);
+            _hover = true;
+            Invalidate();
+        }
+
+        protected override void OnMouseLeave(EventArgs e)
+        {
+            base.OnMouseLeave(e);
+            _hover = false;
+            Invalidate();
         }
 
         protected override void OnMouseDown(MouseEventArgs e)
         {
             base.OnMouseDown(e);
-            if (!Enabled || _items.Count == 0) return;
+            if (!Enabled || _items.Count == 0 || _open) return;
 
             ContextMenuStrip menu = new ContextMenuStrip();
             menu.BackColor = Theme.Input;
             menu.ForeColor = Theme.Text;
             menu.ShowImageMargin = false;
+            menu.ShowCheckMargin = false;
+            menu.Padding = new Padding(6);
             menu.Renderer = new DarkMenuRenderer();
+            menu.Font = new Font("Segoe UI", 9.25f);
+            menu.MinimumSize = new Size(Width, 0);
             menu.Closed += delegate { _open = false; Invalidate(); };
+
             for (int i = 0; i < _items.Count; i++)
             {
                 int index = i;
                 ToolStripMenuItem item = new ToolStripMenuItem(_items[i]);
+                item.Padding = new Padding(10, 5, 10, 5);
+                item.ForeColor = index == _selectedIndex ? Theme.White : Theme.Text;
+                if (index == _selectedIndex) item.Font = new Font("Segoe UI Semibold", 9.25f, FontStyle.Bold);
                 item.Click += delegate { SelectedIndex = index; };
                 menu.Items.Add(item);
             }
+
+            menu.Opened += delegate
+            {
+                if (menu.Width < 60 || menu.Height < 20) return;
+                using (GraphicsPath path = Draw.Rounded(new Rectangle(0, 0, menu.Width, menu.Height), 10))
+                {
+                    menu.Region = new Region(path);
+                }
+            };
+
             _open = true;
             Invalidate();
-            menu.Show(this, new Point(0, Height));
+            menu.Show(this, new Point(0, Height + 4));
         }
 
         protected override void OnEnabledChanged(EventArgs e)
@@ -691,33 +1190,44 @@ namespace AntiAFKPro
     {
         protected override void OnRenderToolStripBackground(ToolStripRenderEventArgs e)
         {
-            using (SolidBrush brush = new SolidBrush(Theme.Input))
+            Graphics g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            Rectangle rect = new Rectangle(0, 0, e.ToolStrip.Width - 1, e.ToolStrip.Height - 1);
+            using (GraphicsPath path = Draw.Rounded(rect, 10))
             {
-                e.Graphics.FillRectangle(brush, e.AffectedBounds);
+                using (SolidBrush brush = new SolidBrush(Theme.Input))
+                {
+                    g.FillPath(brush, path);
+                }
+                using (Pen pen = new Pen(Theme.InputBorder, 1f))
+                {
+                    g.DrawPath(pen, path);
+                }
             }
         }
 
         protected override void OnRenderMenuItemBackground(ToolStripItemRenderEventArgs e)
         {
-            Color color = e.Item.Selected ? Theme.Hover : Theme.Input;
-            using (SolidBrush brush = new SolidBrush(color))
+            if (e.Item.Selected)
             {
-                e.Graphics.FillRectangle(brush, new Rectangle(Point.Empty, e.Item.Size));
+                Rectangle rect = new Rectangle(4, 1, e.Item.Width - 8, e.Item.Height - 2);
+                using (GraphicsPath path = Draw.Rounded(rect, 7))
+                using (SolidBrush brush = new SolidBrush(Theme.Hover))
+                {
+                    e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                    e.Graphics.FillPath(brush, path);
+                }
             }
         }
 
         protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e)
         {
-            e.TextColor = Theme.Text;
+            e.TextColor = e.Item.Selected ? Theme.White : e.Item.ForeColor;
             base.OnRenderItemText(e);
         }
 
         protected override void OnRenderToolStripBorder(ToolStripRenderEventArgs e)
         {
-            using (Pen pen = new Pen(Theme.InputBorder))
-            {
-                e.Graphics.DrawRectangle(pen, 0, 0, e.ToolStrip.Width - 1, e.ToolStrip.Height - 1);
-            }
         }
 
         protected override void OnRenderSeparator(ToolStripSeparatorRenderEventArgs e)
@@ -725,11 +1235,94 @@ namespace AntiAFKPro
             using (Pen pen = new Pen(Theme.InputBorder))
             {
                 int y = e.Item.Height / 2;
-                e.Graphics.DrawLine(pen, 4, y, e.Item.Width - 4, y);
+                e.Graphics.DrawLine(pen, 8, y, e.Item.Width - 8, y);
             }
         }
     }
 
+    internal sealed class LogView : Control
+    {
+        private sealed class Entry
+        {
+            public string Time;
+            public string Text;
+        }
+
+        private readonly List<Entry> _entries = new List<Entry>();
+        private float _newest = 1f;
+        private readonly System.Windows.Forms.Timer _timer;
+
+        public LogView()
+        {
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint
+                | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+            BackColor = Theme.LogBack;
+            Font = new Font("Consolas", 8.25f);
+            TabStop = false;
+            _timer = new System.Windows.Forms.Timer();
+            _timer.Interval = 16;
+            _timer.Tick += delegate
+            {
+                _newest += 0.12f;
+                if (_newest >= 1f)
+                {
+                    _newest = 1f;
+                    _timer.Stop();
+                }
+                Invalidate();
+            };
+        }
+
+        public void Add(string message)
+        {
+            Entry entry = new Entry();
+            entry.Time = DateTime.Now.ToString("HH:mm:ss");
+            entry.Text = message;
+            _entries.Add(entry);
+            while (_entries.Count > 300) _entries.RemoveAt(0);
+            _newest = 0f;
+            _timer.Start();
+            Invalidate();
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            Graphics g = e.Graphics;
+            g.Clear(BackColor);
+            g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+
+            const int lineHeight = 17;
+            int maxLines = Math.Max(1, (Height + 2) / lineHeight);
+            int start = Math.Max(0, _entries.Count - maxLines);
+            int count = _entries.Count - start;
+            float baseY = Height - count * lineHeight + 1f;
+
+            using (Font font = new Font("Consolas", 8.25f))
+            {
+                for (int i = 0; i < count; i++)
+                {
+                    Entry entry = _entries[start + i];
+                    bool last = start + i == _entries.Count - 1;
+                    float alpha = last ? _newest : 1f;
+                    float y = baseY + i * lineHeight + (last ? (1f - alpha) * 6f : 0f);
+
+                    using (SolidBrush timeBrush = new SolidBrush(Draw.Alpha(Theme.Dim, (int)(235 * alpha))))
+                    {
+                        g.DrawString(entry.Time, font, timeBrush, 0f, y);
+                    }
+
+                    Region oldClip = g.Clip;
+                    g.SetClip(new RectangleF(60f, y - 1f, Width - 60f, lineHeight));
+                    using (SolidBrush textBrush = new SolidBrush(Draw.Alpha(Color.FromArgb(186, 186, 198), (int)(255 * alpha))))
+                    {
+                        g.DrawString(entry.Text, font, textBrush, 62f, y);
+                    }
+                    g.Clip = oldClip;
+                }
+            }
+        }
+    }
     internal static class Native
     {
         public const uint WM_NULL = 0x0000;
@@ -740,6 +1333,8 @@ namespace AntiAFKPro
         public const uint WM_HOTKEY = 0x0312;
         public const int MK_LBUTTON = 0x0001;
         public const uint VK_SPACE = 0x20;
+        public const uint VK_A = 0x41;
+        public const uint VK_D = 0x44;
         public const int MOD_NOREPEAT = 0x4000;
 
         public const uint MOUSEEVENTF_LEFTDOWN = 0x0002;
@@ -750,6 +1345,8 @@ namespace AntiAFKPro
         public const uint SWP_NOSIZE = 0x0001;
         public const uint SWP_NOMOVE = 0x0002;
         public const uint SWP_NOACTIVATE = 0x0010;
+        public const int WM_NCLBUTTONDOWN = 0x00A1;
+        public const int HTCAPTION = 2;
         public static readonly IntPtr HWND_BOTTOM = (IntPtr)1;
 
         [DllImport("user32.dll", SetLastError = true)]
@@ -797,6 +1394,12 @@ namespace AntiAFKPro
         [DllImport("user32.dll")]
         public static extern bool SetForegroundWindow(IntPtr hWnd);
 
+        [DllImport("user32.dll")]
+        public static extern bool ReleaseCapture();
+
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        public static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
+
         public static void ForceForeground(IntPtr hWnd)
         {
             if (hWnd == IntPtr.Zero) return;
@@ -805,6 +1408,21 @@ namespace AntiAFKPro
             SetForegroundWindow(hWnd);
             Thread.Sleep(40);
             keybd_event(0x12, 0, 2, IntPtr.Zero);
+        }
+
+        public static void BeginDrag(Control control)
+        {
+            if (control == null) return;
+            control.MouseDown += delegate(object sender, MouseEventArgs e)
+            {
+                if (e.Button != MouseButtons.Left) return;
+                Control source = sender as Control;
+                if (source == null) return;
+                Form form = source.FindForm();
+                if (form == null) return;
+                ReleaseCapture();
+                SendMessage(form.Handle, WM_NCLBUTTONDOWN, (IntPtr)HTCAPTION, IntPtr.Zero);
+            };
         }
 
         [DllImport("dwmapi.dll")]
@@ -914,7 +1532,6 @@ namespace AntiAFKPro
             return sb.ToString();
         }
     }
-
     internal sealed class MacroEngine
     {
         private readonly object _sync = new object();
@@ -932,6 +1549,8 @@ namespace AntiAFKPro
         public bool JumpEnabled = true;
         public int JumpSeconds = 10;
         public bool PreventMinimize = true;
+        public bool SpamAdEnabled;
+        public int SpamIntervalMs = 40;
 
         public IntPtr TargetHandle;
         public string TargetDescription = "";
@@ -963,6 +1582,10 @@ namespace AntiAFKPro
                 {
                     Emit("Огонь: клавиша " + (char)FireKeyVk
                         + " — назначьте её второй клавишей огня в Fortnite (Настройки → Управление → Оружие).");
+                }
+                if (SpamAdEnabled)
+                {
+                    Emit("Спам A / D включён: A и D нажимаются по очереди каждые " + SpamIntervalMs + " мс.");
                 }
             }
         }
@@ -1036,7 +1659,7 @@ namespace AntiAFKPro
                 {
                     SendInputStep(now);
                 }
-                Sleep(15);
+                Sleep(10);
             }
         }
 
@@ -1044,7 +1667,17 @@ namespace AntiAFKPro
         private DateTime _lastRefresh = DateTime.MinValue;
         private DateTime _lastImpulse = DateTime.MinValue;
         private DateTime _lastRestoreAttempt = DateTime.MinValue;
+        private DateTime _lastSpam = DateTime.MinValue;
+        private int _spamIndex;
         private bool _warnedMinimized;
+
+        private int SpamHoldMs()
+        {
+            int hold = SpamIntervalMs / 2;
+            if (hold > HoldMs) hold = HoldMs;
+            if (hold < 8) hold = 8;
+            return hold;
+        }
 
         private void EnsureGameRestored(FoundWindow w)
         {
@@ -1128,6 +1761,14 @@ namespace AntiAFKPro
                 _lastJump = now;
                 Emit("Прыжок (Space)");
             }
+
+            if (SpamAdEnabled && (now - _lastSpam).TotalMilliseconds >= SpamIntervalMs)
+            {
+                uint vk = _spamIndex == 0 ? Native.VK_A : Native.VK_D;
+                _spamIndex ^= 1;
+                PostKey(vk, SpamHoldMs());
+                _lastSpam = now;
+            }
         }
 
         private void SendInputStep(DateTime now)
@@ -1151,10 +1792,7 @@ namespace AntiAFKPro
                 {
                     if ((now - _lastImpulse).TotalMilliseconds >= ImpulseMs)
                     {
-                        byte fscan = (byte)Native.MapVirtualKey(FireKeyVk, 0);
-                        Native.keybd_event((byte)FireKeyVk, fscan, 0, IntPtr.Zero);
-                        Sleep(HoldMs);
-                        Native.keybd_event((byte)FireKeyVk, fscan, Native.KEYEVENTF_KEYUP, IntPtr.Zero);
+                        SendKey(FireKeyVk, HoldMs);
                         _lastImpulse = now;
                     }
                 }
@@ -1182,13 +1820,26 @@ namespace AntiAFKPro
 
             if (JumpEnabled && (now - _lastJump).TotalSeconds >= JumpSeconds)
             {
-                byte scan = (byte)Native.MapVirtualKey(Native.VK_SPACE, 0);
-                Native.keybd_event((byte)Native.VK_SPACE, scan, 0, IntPtr.Zero);
-                Sleep(HoldMs);
-                Native.keybd_event((byte)Native.VK_SPACE, scan, Native.KEYEVENTF_KEYUP, IntPtr.Zero);
+                SendKey(Native.VK_SPACE, HoldMs);
                 _lastJump = now;
                 Emit("Прыжок (Space)");
             }
+
+            if (SpamAdEnabled && (now - _lastSpam).TotalMilliseconds >= SpamIntervalMs)
+            {
+                uint vk = _spamIndex == 0 ? Native.VK_A : Native.VK_D;
+                _spamIndex ^= 1;
+                SendKey(vk, SpamHoldMs());
+                _lastSpam = now;
+            }
+        }
+
+        private void SendKey(uint vk, int holdMs)
+        {
+            byte scan = (byte)Native.MapVirtualKey(vk, 0);
+            Native.keybd_event((byte)vk, scan, 0, IntPtr.Zero);
+            Sleep(Math.Max(10, holdMs));
+            Native.keybd_event((byte)vk, scan, Native.KEYEVENTF_KEYUP, IntPtr.Zero);
         }
 
         private void PostMouseDown()
@@ -1220,7 +1871,7 @@ namespace AntiAFKPro
             IntPtr down = (IntPtr)(1 | ((int)scan << 16));
             IntPtr up = (IntPtr)(unchecked((int)0xC0000000) | 1 | ((int)scan << 16));
             Native.PostMessage(hwnd, Native.WM_KEYDOWN, (IntPtr)vk, down);
-            Sleep(Math.Max(10, holdMs));
+            Sleep(Math.Max(8, holdMs));
             Native.PostMessage(hwnd, Native.WM_KEYUP, (IntPtr)vk, up);
         }
 
@@ -1235,7 +1886,6 @@ namespace AntiAFKPro
             }
         }
     }
-
     internal sealed class MainForm : Form
     {
         private const int HotkeyToggle = 0x4AF1;
@@ -1243,131 +1893,130 @@ namespace AntiAFKPro
 
         private readonly MacroEngine _engine = new MacroEngine();
         private readonly NotifyIcon _tray;
+        private readonly AuroraPanel _aurora;
         private readonly ToggleSwitch _tglLmb;
         private readonly ToggleSwitch _tglJump;
+        private readonly ToggleSwitch _tglSpam;
         private readonly ToggleSwitch _tglKeepAlive;
         private readonly DarkSelect _cmbLmbMode;
         private readonly DarkSelect _cmbFireKey;
+        private readonly DarkSelect _cmbBackend;
         private readonly DarkNumeric _numImpulse;
         private readonly DarkNumeric _numJump;
         private readonly DarkNumeric _numHold;
-        private readonly DarkSelect _cmbBackend;
+        private readonly DarkNumeric _numSpam;
         private readonly ModernButton _btnStart;
         private readonly ModernButton _btnStop;
-        private readonly TextBox _log;
-        private readonly Label _lblStatus;
-        private readonly PulseDot _dot;
+        private readonly LogView _log;
+        private readonly StatusPill _status;
+        private readonly LogoMark _logoMark;
         private readonly System.Windows.Forms.Timer _statusTimer;
+        private readonly System.Windows.Forms.Timer _fadeTimer;
         private DateTime _startedAt;
         private bool _reallyClosing;
 
         public MainForm()
         {
             Text = "AntiAFK Pro";
-            FormBorderStyle = FormBorderStyle.FixedSingle;
+            FormBorderStyle = FormBorderStyle.None;
             MaximizeBox = false;
+            MinimizeBox = false;
             StartPosition = FormStartPosition.CenterScreen;
-            ClientSize = new Size(600, 748);
+            ClientSize = new Size(640, 816);
             BackColor = Theme.Background;
             ForeColor = Theme.Text;
             Font = new Font("Segoe UI", 9f);
             DoubleBuffered = true;
             Icon = LoadAppIcon();
+            Opacity = 0;
 
-            // --- top pill nav ---
-            CardPanel nav = new CardPanel();
-            nav.Location = new Point(24, 20);
-            nav.Size = new Size(552, 58);
-            nav.Radius = 29;
-            nav.FillColor = Theme.Card;
-            nav.BorderColor = Theme.CardBorder;
-            Controls.Add(nav);
+            _aurora = new AuroraPanel();
+            _aurora.Bounds = new Rectangle(0, 0, ClientSize.Width, ClientSize.Height);
+            Controls.Add(_aurora);
+            Native.BeginDrag(this);
+            Native.BeginDrag(_aurora);
 
-            PictureBox logo = new PictureBox();
-            logo.Location = new Point(15, 13);
-            logo.Size = new Size(32, 32);
-            logo.SizeMode = PictureBoxSizeMode.Zoom;
-            logo.BackColor = Theme.Card;
-            logo.Image = LoadAppIcon().ToBitmap();
-            nav.Controls.Add(logo);
+            // ---------- header ----------
+            _logoMark = new LogoMark();
+            _logoMark.Location = new Point(20, 14);
+            _logoMark.Size = new Size(44, 44);
+            _aurora.Controls.Add(_logoMark);
+            Native.BeginDrag(_logoMark);
 
-            Label title = new Label();
-            title.Text = "AntiAFK Pro";
-            title.Font = new Font("Segoe UI Semibold", 11.5f, FontStyle.Bold);
-            title.ForeColor = Theme.Text;
-            title.BackColor = Theme.Card;
-            title.Location = new Point(58, 17);
-            title.AutoSize = true;
-            nav.Controls.Add(title);
+            Label lblTitle = MakeHeaderLabel("AntiAFK Pro", 78, 12, 13f, FontStyle.Bold, Theme.Text);
+            Native.BeginDrag(lblTitle);
 
-            _dot = new PulseDot();
-            _dot.Location = new Point(382, 23);
-            _dot.BackColor = Theme.Card;
-            nav.Controls.Add(_dot);
+            Label lblSub = MakeHeaderLabel("Fortnite · авто-макросы", 79, 37, 8.2f, FontStyle.Regular, Theme.Muted);
+            Native.BeginDrag(lblSub);
 
-            _lblStatus = new Label();
-            _lblStatus.Text = "Fortnite не запущен";
-            _lblStatus.Font = new Font("Segoe UI", 8.5f);
-            _lblStatus.ForeColor = Theme.Muted;
-            _lblStatus.BackColor = Theme.Card;
-            _lblStatus.Location = new Point(400, 17);
-            _lblStatus.Size = new Size(140, 24);
-            _lblStatus.TextAlign = ContentAlignment.MiddleLeft;
-            nav.Controls.Add(_lblStatus);
+            _status = new StatusPill();
+            _status.Location = new Point(318, 23);
+            _status.Size = new Size(212, 32);
+            _aurora.Controls.Add(_status);
 
-            Label tagline = new Label();
-            tagline.Text = "Fortnite · авто-огонь и прыжок";
-            tagline.Font = new Font("Segoe UI", 8.5f);
-            tagline.ForeColor = Theme.Muted;
-            tagline.BackColor = Theme.Background;
-            tagline.Location = new Point(26, 88);
-            tagline.AutoSize = true;
-            Controls.Add(tagline);
+            WindowGlyph minimize = new WindowGlyph(WindowGlyph.GlyphKind.Minimize);
+            minimize.Location = new Point(556, 26);
+            minimize.Click += delegate { WindowState = FormWindowState.Minimized; };
+            _aurora.Controls.Add(minimize);
 
-            // --- card: control ---
+            WindowGlyph close = new WindowGlyph(WindowGlyph.GlyphKind.Close);
+            close.Location = new Point(590, 26);
+            close.Click += delegate { Close(); };
+            _aurora.Controls.Add(close);
+
+            Panel rule = new Panel();
+            rule.Location = new Point(20, 78);
+            rule.Size = new Size(600, 1);
+            rule.BackColor = Color.FromArgb(27, 27, 36);
+            _aurora.Controls.Add(rule);
+
+            // ---------- card: macros ----------
             CardPanel card1 = new CardPanel();
-            card1.Location = new Point(24, 110);
-            card1.Size = new Size(552, 156);
-            Controls.Add(card1);
+            card1.Location = new Point(20, 90);
+            card1.Size = new Size(600, 212);
+            _aurora.Controls.Add(card1);
+            Native.BeginDrag(card1);
 
-            card1.Controls.Add(MakeCardTitle("Управление", 24, 18));
+            AddCardTitle(card1, "Макросы", 22, 15);
 
-            card1.Controls.Add(MakeLabel("Авто-огонь", 24, 48, Theme.Text, 10f));
-            card1.Controls.Add(MakeLabel("Стрельба по таймеру", 24, 70, Theme.Muted, 8f));
-
-            _tglLmb = new ToggleSwitch();
-            _tglLmb.Location = new Point(474, 50);
+            AddCardText(card1, "Авто-огонь", 36, 50, Theme.Text, 10f, FontStyle.Regular);
+            AddCardText(card1, "Стрельба по таймеру", 36, 70, Theme.Muted, 8f, FontStyle.Regular);
+            _tglLmb = MakeToggle(card1, 532, 57);
             _tglLmb.Checked = true;
             _tglLmb.CheckedChanged += delegate { UpdateEnabledState(); };
-            card1.Controls.Add(_tglLmb);
 
-            card1.Controls.Add(MakeDivider(24, 96, 504));
+            AddDivider(card1, 36, 96, 532);
 
-            card1.Controls.Add(MakeLabel("Прыжок", 24, 108, Theme.Text, 10f));
-            card1.Controls.Add(MakeLabel("Пробел по таймеру", 24, 130, Theme.Muted, 8f));
-
-            _tglJump = new ToggleSwitch();
-            _tglJump.Location = new Point(474, 110);
+            AddCardText(card1, "Прыжок", 36, 106, Theme.Text, 10f, FontStyle.Regular);
+            AddCardText(card1, "Пробел по таймеру", 36, 126, Theme.Muted, 8f, FontStyle.Regular);
+            _tglJump = MakeToggle(card1, 532, 113);
             _tglJump.Checked = true;
             _tglJump.CheckedChanged += delegate { UpdateEnabledState(); };
-            card1.Controls.Add(_tglJump);
 
-            // --- card: settings ---
+            AddDivider(card1, 36, 152, 532);
+
+            AddCardText(card1, "Спам A / D", 36, 162, Theme.Text, 10f, FontStyle.Regular);
+            AddCardText(card1, "Быстрое нажатие A и D по очереди", 36, 182, Theme.Muted, 8f, FontStyle.Regular);
+            _tglSpam = MakeToggle(card1, 532, 169);
+            _tglSpam.CheckedChanged += delegate { UpdateEnabledState(); };
+
+            // ---------- card: settings ----------
             CardPanel card2 = new CardPanel();
-            card2.Location = new Point(24, 276);
-            card2.Size = new Size(552, 232);
-            Controls.Add(card2);
+            card2.Location = new Point(20, 312);
+            card2.Size = new Size(600, 280);
+            _aurora.Controls.Add(card2);
+            Native.BeginDrag(card2);
 
-            card2.Controls.Add(MakeCardTitle("Параметры", 24, 18));
+            AddCardTitle(card2, "Параметры", 22, 15);
 
-            card2.Controls.Add(MakeLabel("Режим огня", 24, 54, Theme.Muted, 8.5f));
+            AddCardText(card2, "Режим огня", 36, 52, Theme.Muted, 8.5f, FontStyle.Regular);
             _cmbLmbMode = new DarkSelect();
             _cmbLmbMode.Items.Add("Удержание ЛКМ");
             _cmbLmbMode.Items.Add("Импульсы ЛКМ");
             _cmbLmbMode.Items.Add("Клавиша клавиатуры");
             _cmbLmbMode.SelectedIndex = 0;
-            _cmbLmbMode.Location = new Point(204, 50);
-            _cmbLmbMode.Size = new Size(324, 26);
+            _cmbLmbMode.Location = new Point(308, 46);
+            _cmbLmbMode.Size = new Size(278, 26);
             _cmbLmbMode.SelectedIndexChanged += delegate { UpdateEnabledState(); };
             card2.Controls.Add(_cmbLmbMode);
 
@@ -1375,82 +2024,87 @@ namespace AntiAFKPro
             string[] fireKeys = new string[] { "K", "J", "L", "U", "I", "O", "P", "N", "M", "H" };
             for (int i = 0; i < fireKeys.Length; i++) _cmbFireKey.Items.Add(fireKeys[i]);
             _cmbFireKey.SelectedIndex = 0;
-            _cmbFireKey.Location = new Point(432, 50);
-            _cmbFireKey.Size = new Size(96, 26);
+            _cmbFireKey.Location = new Point(494, 46);
+            _cmbFireKey.Size = new Size(92, 26);
             _cmbFireKey.Visible = false;
             _cmbFireKey.SelectedIndexChanged += delegate { UpdateEnabledState(); };
             card2.Controls.Add(_cmbFireKey);
 
-            card2.Controls.Add(MakeLabel("Интервал, мс", 24, 92, Theme.Muted, 8.5f));
-            _numImpulse = MakeNumeric(204, 88, 110, 20, 5000, 100, 10);
-            card2.Controls.Add(_numImpulse);
+            AddCardText(card2, "Интервал огня", 36, 84, Theme.Muted, 8.5f, FontStyle.Regular);
+            _numImpulse = MakeNumeric(card2, 308, 78, 116, 20, 5000, 100, 10);
+            AddCardText(card2, "мс", 432, 84, Theme.Dim, 8f, FontStyle.Regular);
 
-            card2.Controls.Add(MakeLabel("Прыжок каждые", 24, 130, Theme.Muted, 8.5f));
-            _numJump = MakeNumeric(150, 126, 64, 1, 3600, 10, 1);
-            card2.Controls.Add(_numJump);
-            card2.Controls.Add(MakeLabel("сек", 222, 130, Theme.Muted, 8.5f));
-            card2.Controls.Add(MakeLabel("Удержание, мс", 300, 130, Theme.Muted, 8.5f));
-            _numHold = MakeNumeric(432, 126, 96, 10, 2000, 50, 10);
-            card2.Controls.Add(_numHold);
+            AddCardText(card2, "Прыжок каждые", 36, 116, Theme.Muted, 8.5f, FontStyle.Regular);
+            _numJump = MakeNumeric(card2, 308, 110, 116, 1, 3600, 10, 1);
+            AddCardText(card2, "сек", 432, 116, Theme.Dim, 8f, FontStyle.Regular);
 
-            card2.Controls.Add(MakeLabel("Способ ввода", 24, 168, Theme.Muted, 8.5f));
+            AddCardText(card2, "Удержание клавиши", 36, 148, Theme.Muted, 8.5f, FontStyle.Regular);
+            _numHold = MakeNumeric(card2, 308, 142, 116, 10, 2000, 50, 10);
+            AddCardText(card2, "мс", 432, 148, Theme.Dim, 8f, FontStyle.Regular);
+
+            AddCardText(card2, "Спам A / D каждые", 36, 180, Theme.Muted, 8.5f, FontStyle.Regular);
+            _numSpam = MakeNumeric(card2, 308, 174, 116, 20, 1000, 40, 10);
+            AddCardText(card2, "мс", 432, 180, Theme.Dim, 8f, FontStyle.Regular);
+
+            AddCardText(card2, "Способ ввода", 36, 212, Theme.Muted, 8.5f, FontStyle.Regular);
             _cmbBackend = new DarkSelect();
             _cmbBackend.Items.Add("PostMessage — игра за другими окнами");
             _cmbBackend.Items.Add("SendInput — игра в фокусе");
             _cmbBackend.SelectedIndex = 0;
-            _cmbBackend.Location = new Point(204, 164);
-            _cmbBackend.Size = new Size(324, 26);
+            _cmbBackend.Location = new Point(308, 206);
+            _cmbBackend.Size = new Size(278, 26);
             card2.Controls.Add(_cmbBackend);
 
-            card2.Controls.Add(MakeLabel("Не давать игре сворачиваться", 24, 200, Theme.Muted, 8.5f));
-            _tglKeepAlive = new ToggleSwitch();
-            _tglKeepAlive.Location = new Point(474, 196);
+            AddCardText(card2, "Не давать игре сворачиваться", 36, 244, Theme.Muted, 8.5f, FontStyle.Regular);
+            _tglKeepAlive = MakeToggle(card2, 532, 238);
             _tglKeepAlive.Checked = true;
             _tglKeepAlive.CheckedChanged += delegate { UpdateEnabledState(); };
-            card2.Controls.Add(_tglKeepAlive);
 
-            // --- buttons ---
+            // ---------- actions ----------
             _btnStart = new ModernButton();
             _btnStart.Text = "СТАРТ · F8";
             _btnStart.Style = ModernButton.ButtonStyle.Primary;
-            _btnStart.Location = new Point(24, 522);
-            _btnStart.Size = new Size(340, 52);
-            _btnStart.BackColor = Theme.Background;
+            _btnStart.Glyph = ModernButton.ButtonGlyph.Play;
+            _btnStart.Location = new Point(20, 604);
+            _btnStart.Size = new Size(372, 50);
             _btnStart.Click += delegate { StartEngine(); };
-            Controls.Add(_btnStart);
+            _aurora.Controls.Add(_btnStart);
 
             _btnStop = new ModernButton();
             _btnStop.Text = "СТОП · F9";
             _btnStop.Style = ModernButton.ButtonStyle.Secondary;
-            _btnStop.Location = new Point(376, 522);
-            _btnStop.Size = new Size(200, 52);
-            _btnStop.BackColor = Theme.Background;
+            _btnStop.Glyph = ModernButton.ButtonGlyph.Stop;
+            _btnStop.Location = new Point(404, 604);
+            _btnStop.Size = new Size(216, 50);
             _btnStop.Click += delegate { StopEngine(); };
-            Controls.Add(_btnStop);
+            _aurora.Controls.Add(_btnStop);
 
-            Label hint = MakeLabel("F8 — старт/стоп · F9 — стоп · сворачивание окна программы — в трей",
-                26, 588, Theme.Muted, 8f);
-            hint.BackColor = Theme.Background;
-            Controls.Add(hint);
+            Label hint = MakeHeaderLabel("F8 — старт / стоп   ·   F9 — аварийный стоп   ·   окно перетаскивается за свободную область",
+                22, 662, 8f, FontStyle.Regular, Theme.Dim);
+            Native.BeginDrag(hint);
 
-            // --- log ---
+            // ---------- log ----------
             CardPanel logCard = new CardPanel();
-            logCard.Location = new Point(24, 614);
-            logCard.Size = new Size(552, 110);
+            logCard.Location = new Point(20, 683);
+            logCard.Size = new Size(600, 116);
             logCard.FillColor = Theme.LogBack;
             logCard.BorderColor = Theme.CardBorder;
-            Controls.Add(logCard);
+            _aurora.Controls.Add(logCard);
+            Native.BeginDrag(logCard);
 
-            _log = new TextBox();
-            _log.Multiline = true;
-            _log.ReadOnly = true;
-            _log.BorderStyle = BorderStyle.None;
-            _log.ScrollBars = ScrollBars.None;
-            _log.BackColor = Theme.LogBack;
-            _log.ForeColor = Color.FromArgb(185, 185, 185);
-            _log.Font = new Font("Consolas", 8.25f);
-            _log.Location = new Point(16, 14);
-            _log.Size = new Size(520, 82);
+            Label logTitle = new Label();
+            logTitle.Text = "Журнал";
+            logTitle.Location = new Point(16, 11);
+            logTitle.AutoSize = true;
+            logTitle.ForeColor = Theme.Muted;
+            logTitle.BackColor = Theme.LogBack;
+            logTitle.Font = new Font("Segoe UI Semibold", 8.5f);
+            logCard.Controls.Add(logTitle);
+            Native.BeginDrag(logTitle);
+
+            _log = new LogView();
+            _log.Location = new Point(16, 32);
+            _log.Size = new Size(568, 72);
             logCard.Controls.Add(_log);
 
             _engine.Log += delegate(string message) { AppendLog(message); };
@@ -1458,7 +2112,7 @@ namespace AntiAFKPro
             {
                 if (IsHandleCreated && !IsDisposed)
                 {
-                    try { BeginInvoke((Action)delegate { UpdateEnabledState(); }); }
+                    try { BeginInvoke((Action)delegate { UpdateEnabledState(); RefreshStatus(); }); }
                     catch { }
                 }
             };
@@ -1470,6 +2124,8 @@ namespace AntiAFKPro
             ContextMenuStrip menu = new ContextMenuStrip();
             menu.BackColor = Theme.Input;
             menu.ForeColor = Theme.Text;
+            menu.ShowImageMargin = false;
+            menu.Padding = new Padding(6);
             menu.Renderer = new DarkMenuRenderer();
             menu.Items.Add("Показать", null, delegate { RestoreFromTray(); });
             menu.Items.Add("Старт (F8)", null, delegate { StartEngine(); });
@@ -1484,16 +2140,121 @@ namespace AntiAFKPro
             _statusTimer.Tick += delegate { RefreshStatus(); };
             _statusTimer.Start();
 
+            _fadeTimer = new System.Windows.Forms.Timer();
+            _fadeTimer.Interval = 16;
+            _fadeTimer.Tick += delegate { FadeTick(); };
+
             LoadSettings();
             UpdateEnabledState();
             RefreshStatus();
+        }
+        private Label MakeHeaderLabel(string text, int x, int y, float size, FontStyle style, Color color)
+        {
+            Label label = new Label();
+            label.Text = text;
+            label.Location = new Point(x, y);
+            label.AutoSize = true;
+            label.ForeColor = color;
+            label.BackColor = Color.Transparent;
+            label.Font = style == FontStyle.Bold
+                ? new Font("Segoe UI Semibold", size)
+                : new Font("Segoe UI", size, style);
+            _aurora.Controls.Add(label);
+            return label;
+        }
+
+        private static void AddCardTitle(CardPanel card, string text, int x, int y)
+        {
+            Panel bar = new Panel();
+            bar.BackColor = Theme.Accent;
+            bar.Location = new Point(x, y + 4);
+            bar.Size = new Size(3, 13);
+            card.Controls.Add(bar);
+
+            Label label = new Label();
+            label.Text = text;
+            label.Location = new Point(x + 12, y);
+            label.AutoSize = true;
+            label.ForeColor = Theme.Text;
+            label.BackColor = Theme.Card;
+            label.Font = new Font("Segoe UI Semibold", 10.5f);
+            card.Controls.Add(label);
+            Native.BeginDrag(label);
+        }
+
+        private static Label AddCardText(Control card, string text, int x, int y, Color color, float size, FontStyle style)
+        {
+            Label label = new Label();
+            label.Text = text;
+            label.Location = new Point(x, y);
+            label.AutoSize = true;
+            label.ForeColor = color;
+            label.BackColor = Theme.Card;
+            label.Font = new Font("Segoe UI", size, style);
+            card.Controls.Add(label);
+            Native.BeginDrag(label);
+            return label;
+        }
+
+        private static void AddDivider(Control card, int x, int y, int width)
+        {
+            Panel line = new Panel();
+            line.Location = new Point(x, y);
+            line.Size = new Size(width, 1);
+            line.BackColor = Theme.Divider;
+            card.Controls.Add(line);
+        }
+
+        private static ToggleSwitch MakeToggle(Control card, int x, int y)
+        {
+            ToggleSwitch toggle = new ToggleSwitch();
+            toggle.Location = new Point(x, y);
+            toggle.BackColor = Theme.Card;
+            card.Controls.Add(toggle);
+            return toggle;
+        }
+
+        private static DarkNumeric MakeNumeric(Control card, int x, int y, int width,
+            int min, int max, int value, int increment)
+        {
+            DarkNumeric box = new DarkNumeric();
+            box.Minimum = min;
+            box.Maximum = max;
+            box.Value = value;
+            box.Increment = increment;
+            box.Location = new Point(x, y);
+            box.Size = new Size(width, 26);
+            card.Controls.Add(box);
+            return box;
         }
 
         protected override void OnShown(EventArgs e)
         {
             base.OnShown(e);
+            FadeIn();
             AppendLog("Готово. Цель: Fortnite. Нажмите СТАРТ (F8).");
-            AppendLog("Совет: авто-огонь в фоне — режим «Клавиша клавиатуры»; назначьте K второй клавишей огня в Fortnite.");
+            AppendLog("Спам A / D: включите переключатель — клавиши A и D нажимаются по очереди.");
+            AppendLog("Совет: для фонового огня назначьте K второй клавишей огня в Fortnite.");
+        }
+
+        private void FadeIn()
+        {
+            Opacity = 0;
+            _fadeTimer.Start();
+        }
+
+        private void FadeTick()
+        {
+            double next = Opacity + 0.10;
+            if (next >= 1.0)
+            {
+                Opacity = 1.0;
+                _fadeTimer.Stop();
+            }
+            else
+            {
+                Opacity = next;
+            }
         }
 
         private static Icon LoadAppIcon()
@@ -1507,49 +2268,14 @@ namespace AntiAFKPro
             return SystemIcons.Application;
         }
 
-        private static Label MakeLabel(string text, int x, int y, Color color, float size)
+        protected override CreateParams CreateParams
         {
-            Label label = new Label();
-            label.Text = text;
-            label.Location = new Point(x, y);
-            label.AutoSize = true;
-            label.ForeColor = color;
-            label.BackColor = Theme.Card;
-            label.Font = new Font("Segoe UI", size);
-            return label;
-        }
-
-        private static Label MakeCardTitle(string text, int x, int y)
-        {
-            Label label = new Label();
-            label.Text = text;
-            label.Location = new Point(x, y);
-            label.AutoSize = true;
-            label.ForeColor = Theme.Text;
-            label.BackColor = Theme.Card;
-            label.Font = new Font("Segoe UI Semibold", 10.5f, FontStyle.Bold);
-            return label;
-        }
-
-        private static Label MakeDivider(int x, int y, int width)
-        {
-            Label line = new Label();
-            line.Location = new Point(x, y);
-            line.Size = new Size(width, 1);
-            line.BackColor = Color.FromArgb(28, 28, 28);
-            return line;
-        }
-
-        private static DarkNumeric MakeNumeric(int x, int y, int width, int min, int max, int value, int increment)
-        {
-            DarkNumeric box = new DarkNumeric();
-            box.Minimum = min;
-            box.Maximum = max;
-            box.Value = value;
-            box.Increment = increment;
-            box.Location = new Point(x, y);
-            box.Size = new Size(width, 26);
-            return box;
+            get
+            {
+                CreateParams cp = base.CreateParams;
+                cp.ClassStyle |= 0x00020000; // CS_DROPSHADOW
+                return cp;
+            }
         }
 
         protected override void OnHandleCreated(EventArgs e)
@@ -1557,11 +2283,14 @@ namespace AntiAFKPro
             base.OnHandleCreated(e);
             Native.RegisterHotKey(Handle, HotkeyToggle, Native.MOD_NOREPEAT, (int)Keys.F8);
             Native.RegisterHotKey(Handle, HotkeyStop, Native.MOD_NOREPEAT, (int)Keys.F9);
-            int enabled = 1;
-            if (Native.DwmSetWindowAttribute(Handle, 20, ref enabled, sizeof(int)) != 0)
+
+            int dark = 1;
+            if (Native.DwmSetWindowAttribute(Handle, 20, ref dark, sizeof(int)) != 0)
             {
-                Native.DwmSetWindowAttribute(Handle, 19, ref enabled, sizeof(int));
+                Native.DwmSetWindowAttribute(Handle, 19, ref dark, sizeof(int));
             }
+            int round = 2;
+            Native.DwmSetWindowAttribute(Handle, 33, ref round, sizeof(int));
         }
 
         protected override void OnHandleDestroyed(EventArgs e)
@@ -1569,6 +2298,18 @@ namespace AntiAFKPro
             Native.UnregisterHotKey(Handle, HotkeyToggle);
             Native.UnregisterHotKey(Handle, HotkeyStop);
             base.OnHandleDestroyed(e);
+        }
+
+        protected override void OnActivated(EventArgs e)
+        {
+            base.OnActivated(e);
+            _aurora.SetLive(true);
+        }
+
+        protected override void OnDeactivate(EventArgs e)
+        {
+            base.OnDeactivate(e);
+            _aurora.SetLive(false);
         }
 
         protected override void WndProc(ref Message m)
@@ -1594,10 +2335,8 @@ namespace AntiAFKPro
             if (_engine.IsRunning)
             {
                 TimeSpan elapsed = DateTime.UtcNow - _startedAt;
-                _lblStatus.Text = string.Format("Работает · {0:00}:{1:00}", (int)elapsed.TotalMinutes, elapsed.Seconds);
-                _lblStatus.ForeColor = Theme.Text;
-                _dot.Active = true;
-                _dot.DotColor = Theme.White;
+                _status.SetStatus(string.Format("Работает · {0:00}:{1:00}", (int)elapsed.TotalMinutes, elapsed.Seconds),
+                    Theme.Good, true, Theme.Text);
                 return;
             }
 
@@ -1606,25 +2345,15 @@ namespace AntiAFKPro
             {
                 if (w.Minimized)
                 {
-                    _lblStatus.Text = _tglKeepAlive.Checked
-                        ? "Fortnite свёрнут — разворачиваю"
-                        : "Fortnite свёрнут — ввод не работает";
-                    _lblStatus.ForeColor = Theme.Muted;
-                    _dot.Active = false;
-                    _dot.DotColor = Theme.Dim;
+                    _status.SetStatus(_tglKeepAlive.Checked ? "Fortnite свёрнут" : "Fortnite свёрнут · нет ввода",
+                        Theme.Warn, false, Theme.Muted);
                     return;
                 }
-                _lblStatus.Text = "Fortnite готов";
-                _lblStatus.ForeColor = Theme.Text;
-                _dot.Active = false;
-                _dot.DotColor = Color.FromArgb(190, 190, 190);
+                _status.SetStatus("Fortnite готов", Color.FromArgb(215, 215, 230), false, Theme.Text);
             }
             else
             {
-                _lblStatus.Text = "Fortnite не запущен";
-                _lblStatus.ForeColor = Theme.Muted;
-                _dot.Active = false;
-                _dot.DotColor = Theme.Dim;
+                _status.SetStatus("Fortnite не запущен", Theme.Dim, false, Theme.Muted);
             }
         }
 
@@ -1641,6 +2370,8 @@ namespace AntiAFKPro
             _engine.JumpEnabled = _tglJump.Checked;
             _engine.JumpSeconds = (int)_numJump.Value;
             _engine.PreventMinimize = _tglKeepAlive.Checked;
+            _engine.SpamAdEnabled = _tglSpam.Checked;
+            _engine.SpamIntervalMs = (int)_numSpam.Value;
             SaveSettings();
             _startedAt = DateTime.UtcNow;
             _engine.Start();
@@ -1662,11 +2393,14 @@ namespace AntiAFKPro
             _btnStop.Enabled = true;
             _tglLmb.Enabled = !running;
             _tglJump.Enabled = !running;
+            _tglSpam.Enabled = !running;
             _numJump.Enabled = !running && _tglJump.Checked;
             _numHold.Enabled = !running;
+            _numSpam.Enabled = !running && _tglSpam.Checked;
             _cmbLmbMode.Enabled = !running && _tglLmb.Checked;
+
             bool keyMode = _cmbLmbMode.SelectedIndex == 2;
-            _cmbLmbMode.Width = keyMode ? 220 : 324;
+            _cmbLmbMode.Width = keyMode ? 176 : 278;
             _cmbFireKey.Visible = keyMode;
             _cmbFireKey.Enabled = !running && _tglLmb.Checked && keyMode;
             _numImpulse.Enabled = !running && _tglLmb.Checked && _cmbLmbMode.SelectedIndex != 0;
@@ -1683,14 +2417,7 @@ namespace AntiAFKPro
                 catch { }
                 return;
             }
-            string line = DateTime.Now.ToString("HH:mm:ss") + "  " + message;
-            _log.AppendText(line + Environment.NewLine);
-            if (_log.TextLength > 60000)
-            {
-                _log.Text = _log.Text.Substring(_log.TextLength - 30000);
-            }
-            _log.SelectionStart = _log.TextLength;
-            _log.ScrollToCaret();
+            _log.Add(message);
         }
 
         private void RestoreFromTray()
@@ -1698,6 +2425,7 @@ namespace AntiAFKPro
             Show();
             WindowState = FormWindowState.Normal;
             Activate();
+            FadeIn();
         }
 
         protected override void OnResize(EventArgs e)
@@ -1720,6 +2448,7 @@ namespace AntiAFKPro
             }
             _engine.Stop();
             _statusTimer.Stop();
+            _fadeTimer.Stop();
             _tray.Visible = false;
             _tray.Dispose();
             base.OnFormClosing(e);
@@ -1765,6 +2494,8 @@ namespace AntiAFKPro
                     if (map.TryGetValue("hold", out v)) SetNumeric(_numHold, v);
                     if (map.TryGetValue("jump", out v)) _tglJump.Checked = v == "1";
                     if (map.TryGetValue("jumpsec", out v)) SetNumeric(_numJump, v);
+                    if (map.TryGetValue("spam", out v)) _tglSpam.Checked = v == "1";
+                    if (map.TryGetValue("spamint", out v)) SetNumeric(_numSpam, v);
                     if (map.TryGetValue("keepalive", out v)) _tglKeepAlive.Checked = v == "1";
                 }
             }
@@ -1784,6 +2515,8 @@ namespace AntiAFKPro
                 sb.AppendLine("hold=" + _numHold.Value);
                 sb.AppendLine("jump=" + (_tglJump.Checked ? 1 : 0));
                 sb.AppendLine("jumpsec=" + _numJump.Value);
+                sb.AppendLine("spam=" + (_tglSpam.Checked ? 1 : 0));
+                sb.AppendLine("spamint=" + _numSpam.Value);
                 sb.AppendLine("keepalive=" + (_tglKeepAlive.Checked ? 1 : 0));
                 File.WriteAllText(SettingsPath, sb.ToString());
             }
@@ -1800,6 +2533,7 @@ namespace AntiAFKPro
                 box.Value = d;
             }
         }
+
     }
 
     internal static class Program
@@ -1851,6 +2585,8 @@ namespace AntiAFKPro
                     bool posted = Native.PostMessage(w.Handle, Native.WM_NULL, IntPtr.Zero, IntPtr.Zero);
                     sb.AppendLine("postMessage_null=" + posted);
                     sb.AppendLine("space_scan_code=" + Native.MapVirtualKey(Native.VK_SPACE, 0));
+                    sb.AppendLine("a_scan_code=" + Native.MapVirtualKey(Native.VK_A, 0));
+                    sb.AppendLine("d_scan_code=" + Native.MapVirtualKey(Native.VK_D, 0));
                 }
             }
             catch (Exception ex)
